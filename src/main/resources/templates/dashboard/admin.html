@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Panel Administrativo</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4e73df;
+            --success: #1cc88a;
+            --warning: #f6c23e;
+            --info: #36b9cc;
+            --dark: #2c3e50;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fc;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #ffffff;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 1rem 0;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--dark) !important;
+        }
+
+        /* Tarjetas de Estadísticas (KPIs) */
+        .card-stat {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            height: 100%;
+            overflow: hidden;
+            background: white;
+            position: relative;
+        }
+        .card-stat:hover {
+            transform: translateY(-5px);
+        }
+        .card-stat-body {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Colores de Iconos */
+        .icon-primary { background: linear-gradient(45deg, #4e73df, #224abe); }
+        .icon-success { background: linear-gradient(45deg, #1cc88a, #13855c); }
+        .icon-warning { background: linear-gradient(45deg, #f6c23e, #dda20a); }
+        .icon-info { background: linear-gradient(45deg, #36b9cc, #258391); }
+
+        .stat-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #858796;
+            margin-bottom: 0.2rem;
+            letter-spacing: 1px;
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #5a5c69;
+            margin-bottom: 0;
+        }
+
+        /* Tarjetas de Acción Rápida */
+        .action-card {
+            border: none;
+            border-radius: 12px;
+            background: white;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            text-decoration: none;
+            display: block;
+            height: 100%;
+        }
+        .action-card:hover {
+            background-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(78, 115, 223, 0.3);
+        }
+        .action-card:hover h5, .action-card:hover p, .action-card:hover i {
+            color: white !important;
+        }
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            transition: color 0.3s;
+        }
+        
+        /* Borde izquierdo decorativo */
+        .border-left-primary { border-left: 5px solid var(--primary); }
+        .border-left-success { border-left: 5px solid var(--success); }
+        .border-left-warning { border-left: 5px solid var(--warning); }
+        .border-left-info { border-left: 5px solid var(--info); }
+
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top mb-4">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/src/main/resources/templates/dashboard/admin.html">
+            <i class="fas fa-shield-alt text-primary fs-3 me-2"></i>
+            <span>Admin<span class="text-primary">Panel</span></span>
+        </a>
+        
+        <div class="d-flex align-items-center">
+            <div class="text-end me-3 d-none d-md-block">
+                <span class="d-block small text-gray-600">Bienvenido,</span>
+                <span class="fw-bold text-dark" th:text="${#authentication.name}">Administrador</span>
+            </div>
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                    <i class="fas fa-sign-out-alt me-1"></i> Salir
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800 fw-bold">Dashboard General</h1>
+        <a th:href="@{/usuarios/exportarPDF}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm rounded-pill px-3 py-2">
+            <i class="fas fa-download fa-sm text-white-50 me-2"></i> Reporte PDF
+        </a>
+    </div>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card-stat border-left-primary">
+                <div class="card-stat-body">
+                    <div>
+                        <div class="stat-label text-primary">Usuarios</div>
+                        <div class="stat-value" th:text="${totalUsuarios}">120</div>
+                    </div>
+                    <div class="stat-icon icon-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card-stat border-left-success">
+                <div class="card-stat-body">
+                    <div>
+                        <div class="stat-label text-success">Convocatorias</div>
+                        <div class="stat-value" th:text="${convocatoriasActivas}">5</div>
+                    </div>
+                    <div class="stat-icon icon-success">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card-stat border-left-info">
+                <div class="card-stat-body">
+                    <div>
+                        <div class="stat-label text-info">Inscripciones</div>
+                        <div class="stat-value" th:text="${totalInscripciones}">45</div>
+                    </div>
+                    <div class="stat-icon icon-info">
+                        <i class="fas fa-file-signature"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card-stat border-left-warning">
+                <div class="card-stat-body">
+                    <div>
+                        <div class="stat-label text-warning">Inactivos</div>
+                        <div class="stat-value" th:text="${usuariosPendientes}">2</div>
+                    </div>
+                    <div class="stat-icon icon-warning">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-bold text-dark mb-3 ps-2 border-start border-4 border-primary">&nbsp;Gestión Rápida</h5>
+    
+    <div class="row g-4">
+        
+        <div class="col-md-4">
+            <a th:href="@{/usuarios}" class="action-card">
+                <i class="fas fa-users-cog action-icon"></i>
+                <h5 class="fw-bold text-dark">Gestionar Usuarios</h5>
+                <p class="text-muted small mb-0">Ver listado, editar roles, eliminar cuentas y descargar reportes.</p>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a th:href="@{/convocatorias/nueva}" class="action-card">
+                <i class="fas fa-plus-circle action-icon text-success"></i>
+                <h5 class="fw-bold text-dark">Nueva Convocatoria</h5>
+                <p class="text-muted small mb-0">Publicar una nueva oferta de beca o curso para los estudiantes.</p>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a th:href="@{/admin/inscripciones}" class="action-card"> <i class="fas fa-clipboard-list action-icon text-info"></i>
+                <h5 class="fw-bold text-dark">Revisar Inscripciones</h5>
+                <p class="text-muted small mb-0">Consultar quién se ha inscrito y validar postulaciones.</p>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+    <a th:href="@{/admin/gestion-convocatorias}" class="action-card">
+        <i class="fas fa-gavel action-icon text-danger"></i>
+        <h5 class="fw-bold text-dark">Moderar Convocatorias</h5>
+        <p class="text-muted small mb-0">Anular publicaciones de instituciones.</p>
+    </a>
+</div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
