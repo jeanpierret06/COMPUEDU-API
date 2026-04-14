@@ -20,7 +20,6 @@ import com.lowagie.text.DocumentException;
 import com.proyecto.AccesoUsuarios.model.Usuario;
 import com.proyecto.AccesoUsuarios.services.UsuarioService;
 import com.proyecto.AccesoUsuarios.Utils.UsuarioExporterPDF;
-
 import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
@@ -140,8 +139,24 @@ public class UsuarioController {
 
     @GetMapping("/usuarios/eliminar/{id}")
     public String eliminarUsuario(@PathVariable("id") Long id) {
-        usuarioService.eliminar(id);
+        // En lugar de borrar, cambiamos el estado a false
+        Usuario u = usuarioService.obtenerPorId(id);
+        u.setHabilitado(false);
+        usuarioService.save(u);
         return "redirect:/usuarios";
+    }
+
+    // ESTE ES EL MÉTODO QUE CONECTA CON TU NUEVO BOTÓN
+    @PostMapping("/usuarios/estado/{id}")
+    public String cambiarEstadoUsuario(@PathVariable Long id) {
+        Usuario usuario = usuarioService.obtenerPorId(id);
+        
+        // Usamos setHabilitado porque así se llama en tu clase Model Usuario
+        usuario.setHabilitado(!usuario.isHabilitado()); 
+        
+        usuarioService.save(usuario);
+        // Redirigimos a /usuarios que es tu ruta de listado
+        return "redirect:/usuarios"; 
     }
 
     // ---------------------------------------------------------

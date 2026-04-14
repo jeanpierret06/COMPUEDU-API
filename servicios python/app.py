@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify
 from flask_mail import Mail, Message
 from flask_cors import CORS
+from flask import Flask, jsonify
+import mysql.connector 
 
 app = Flask(__name__)
 CORS(app)#este cors permite que el servidor de python acepte solicitudes desde cualquier origen, lo cual es útil durante el desarrollo para evitar problemas de CORS cuando el frontend y el backend están en dominios diferentes. Sin embargo, en producción, es recomendable configurar CORS para permitir solo los orígenes necesarios por seguridad.
@@ -66,6 +68,44 @@ def enviar_enlace():
         # Esto imprimirá el error real en tu terminal de Python (ej: error de login)
         print(f"DEBUG ERROR: {str(e)}")
         return jsonify({"status": "error", "message": str(e)}), 500#indica el erro real que ocurrio en python para que java lo reciba y puedas mostrar un mensaje de error mas amigable al usuario o tomar acciones dependiendo del error
+
+
+
+
+def get_db_connection():
+    return mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="", # Tu contraseña de MySQL
+        database="bd_AccesoUsuarios" 
+    )
+
+@app.route('/api/stats/institucion/<int:creador_id>', methods=['GET'])
+def get_stats(creador_id):
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # 1. Distribución por estado
+        query_estados = "SELECT estado, COUNT(*) as cantidad FROM convocatorias WHERE creador_id = %s GROUP BY estado"
+        cursor.execute(query_estados, (creador_id,))
+        distribucion = cursor.fetchall()
+        
+        # 2. Alertas de vencimiento (Opcional, para que no mande error el HTML)
+        query_urgentes = "SELECT titulo, DATEDIFF(fecha_fin, CURDATE()) as dias_restantes FROM convocatorias WHERE creador_id = %s AND fecha_fin > CURDATE() ORDER BY dias_restantes ASC LIMIT 3"
+        cursor.execute(query_urgentes, (creador_id,))
+        urgentes = cursor.fetchall()
+
+        cursor.close()
+        conn.close()
+        
+        return jsonify({
+            "distribucion_estado": distribucion,
+            "urgentes": urgentes
+        })
+    except Exception as e:
+        print(f"Error en stats: {e}")
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
     app.run(port=5000, debug=True)

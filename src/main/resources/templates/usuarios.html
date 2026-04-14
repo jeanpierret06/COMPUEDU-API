@@ -232,17 +232,21 @@
                                 <td class="text-center pe-4">
                                     <div class="d-flex justify-content-center gap-2">
                                         <a th:href="@{'/usuarios/editar/' + ${u.id}}" 
-                                           class="btn-icon btn-edit" 
-                                           title="Editar Usuario" data-bs-toggle="tooltip">
+                                        class="btn-icon btn-edit" 
+                                        title="Editar Usuario" data-bs-toggle="tooltip">
                                             <i class="fas fa-pen"></i>
                                         </a>
                                         
-                                        <a th:href="@{'/usuarios/eliminar/' + ${u.id}}" 
-                                           class="btn-icon btn-delete text-danger" 
-                                           title="Eliminar Usuario" data-bs-toggle="tooltip"
-                                           onclick="return confirm('¿Estás seguro de eliminar a este usuario? Esta acción es irreversible.');">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </a>
+                                        <form th:action="@{'/usuarios/estado/' + ${u.id}}" method="post" style="display:inline;">
+                                            <button type="submit" 
+                                                    class="btn-icon" 
+                                                    th:classappend="${u.habilitado ? 'btn-delete text-danger' : 'btn-success text-white bg-success'}"
+                                                    th:title="${u.habilitado ? 'Inhabilitar Usuario' : 'Habilitar Usuario'}" 
+                                                    data-bs-toggle="tooltip"
+                                                    th:onclick="return confirm([[${u.habilitado}]] ? '¿Inhabilitar acceso a este usuario?' : '¿Habilitar acceso de nuevo?');">
+                                                <i th:class="${u.habilitado ? 'fas fa-user-slash' : 'fas fa-user-check'}"></i>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

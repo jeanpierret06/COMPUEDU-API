@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes; // Para mensajes de éxito
 
 import com.lowagie.text.DocumentException;
@@ -23,6 +24,7 @@ import com.proyecto.AccesoUsuarios.model.Usuario;
 import com.proyecto.AccesoUsuarios.repository.ConvocatoriaRepository;
 import com.proyecto.AccesoUsuarios.repository.InscripcionRepository;
 import com.proyecto.AccesoUsuarios.repository.UsuarioRepository;
+import com.proyecto.AccesoUsuarios.services.ConvocatoriaService;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -33,6 +35,11 @@ public class ConvocatoriaController {
     @Autowired private ConvocatoriaRepository convocatoriaRepo;
     @Autowired private InscripcionRepository inscripcionRepo;
     @Autowired private UsuarioRepository usuarioRepo;
+    @Autowired private ConvocatoriaService convocatoriaService;
+
+    public ConvocatoriaController(ConvocatoriaService convocatoriaService) {
+        this.convocatoriaService = convocatoriaService;
+    }
 
     // --- SECCION ADMIN ---
     @GetMapping("/nueva")
@@ -121,6 +128,19 @@ public class ConvocatoriaController {
         Usuario usuario = usuarioRepo.findByUserName(username).orElseThrow();
         model.addAttribute("inscripciones", inscripcionRepo.findByUsuario(usuario));
         return "convocatorias/mis_inscripciones";
+    }
+
+    @GetMapping("/oportunidades")
+    public String verOportunidades(@RequestParam(name = "keyword", required = false) String keyword, Model model) {
+        List<Convocatoria> lista = convocatoriaService.listarParaEstudiante(keyword);
+        
+        model.addAttribute("convocatorias", lista);
+        model.addAttribute("keyword", keyword);
+        
+        // AÑADE ESTA LÍNEA para evitar el error de "null object"
+        model.addAttribute("inscripcionesIds", new java.util.ArrayList<Long>()); 
+        
+        return "convocatorias/lista_usuario"; 
     }
 
     @GetMapping("/comprobante/{id}")

@@ -1,6 +1,5 @@
 package com.proyecto.AccesoUsuarios.controller;
 
-import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -8,7 +7,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import com.proyecto.AccesoUsuarios.model.Inscripcion;
 import com.proyecto.AccesoUsuarios.model.Usuario;
 import com.proyecto.AccesoUsuarios.repository.ConvocatoriaRepository;
 import com.proyecto.AccesoUsuarios.repository.InscripcionRepository;
@@ -43,24 +41,11 @@ public class DashboardController {
         // 2. LÓGICA PARA LA INSTITUCIÓN (NUEVO)
         // -----------------------------------------------------------
         // 2. LÓGICA INSTITUCIÓN
-        else if ("INSTITUCION".equals(usuario.getRol()) || auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_INSTITUCION"))) {
-            
-            model.addAttribute("nombreUsuario", usuario.getUserName());
-            
-            // KPI 1: Total de mis convocatorias
-            long misConvocatorias = convocatoriaRepo.countByCreador(usuario);
-            model.addAttribute("misConvocatoriasCount", misConvocatorias); 
-            
-            // KPI 2: Total de estudiantes inscritos a MIS convocatorias
-            long misInscritos = inscripcionRepo.countByConvocatoria_Creador(usuario);
-            model.addAttribute("misInscritosCount", misInscritos);
-
-            // TABLA: Traemos las últimas 5 inscripciones (o todas) para mostrarlas en el dashboard
-            List<Inscripcion> ultimosInscritos = inscripcionRepo.findByConvocatoria_Creador(usuario);
-            model.addAttribute("ultimosInscritos", ultimosInscritos);
-            
-            return "dashboard/institucion"; 
-        }
+        // Dentro de DashboardController.java
+            else if ("INSTITUCION".equals(usuario.getRol()) || auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_INSTITUCION"))) {
+                // Redirigimos a la ruta que SÍ tiene la lógica de Python
+                return "redirect:/institucion/dashboard"; 
+            }
 
         // -----------------------------------------------------------
         // 3. LÓGICA PARA EL ESTUDIANTE (USUARIO)

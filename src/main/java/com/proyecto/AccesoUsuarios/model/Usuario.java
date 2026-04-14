@@ -32,8 +32,15 @@ public class Usuario {
 
     // CAMBIO 1: Cambiamos 'false' por 'true'
     // Así el usuario ya entra habilitado y puede hacer login de inmediato.
+    // En tu clase Usuario.java
+
     @Column(name="habilitado")
-    private boolean habilitado = true; 
+    private boolean habilitado = true; // Por defecto activo para nuevos registros
+
+    // Método útil para la interfaz administrativa
+    public String getEstadoTexto() {
+        return this.habilitado ? "Activo" : "Inactivo";
+    }
 
     // CAMBIO 2: Nuevos campos para coincidir con el formulario
     @Column(name = "email")

@@ -37,8 +37,7 @@ public class ComprobanteExporterPDF {
             // 1. Definición de Colores Institucionales (Basados en tu Login)
             Color grisOscuro = new Color(52, 58, 64); // #343a40 del botón Ingresar
             Color azulTitulo = new Color(44, 62, 80);
-            Color grisClaro = new Color(248, 249, 250);
-
+            
             // 2. Estilos de Fuente
             Font fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 20, azulTitulo);
             Font fuenteSubtitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, Color.WHITE);

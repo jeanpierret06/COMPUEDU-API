@@ -11,141 +11,350 @@
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <style>
-        :root {
-            --primary: #4e73df;
-            --secondary: #224abe;
-            --accent: #00d2d3;
-            --dark: #2c3e50;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            overflow-x: hidden;
-        }
-
-        /* NAVBAR PRO: Efecto Glassmorphism */
-        .navbar {
-            transition: all 0.4s ease;
-            padding: 1.5rem 0;
-        }
-        .navbar.scrolled {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            padding: 0.8rem 0;
-        }
-        .nav-link {
-            font-weight: 500;
-            color: var(--dark) !important;
-            margin-left: 1rem;
-        }
-        .btn-nav-register {
-            background: var(--primary);
-            color: white !important;
-            box-shadow: 0 4px 15px rgba(78, 115, 223, 0.3);
-            transition: transform 0.3s;
-        }
-        .btn-nav-register:hover {
-            transform: translateY(-2px);
-        }
-
-        /* HERO SECTION */
-        .hero-section {
-            background: linear-gradient(170deg, #f8f9fa 60%, #fff 60%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            position: relative;
-            padding-top: 80px;
-        }
-        .hero-title {
-            font-size: 3.5rem;
-            font-weight: 800;
-            line-height: 1.2;
-            background: -webkit-linear-gradient(45deg, var(--primary), var(--accent));
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+    :root {
+        /* Paleta de Colores Base */
+        --primary: #6366f1; 
+        --accent: #06b6d4;  
+        --dark-base: #0f172a;
         
-        /* Animación de la imagen flotante */
-        .hero-img-anim {
-            animation: float 6s ease-in-out infinite;
-        }
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
-            100% { transform: translateY(0px); }
-        }
+        /* Variables de Modo Claro (Default) */
+        --bg-body: #fcfcfd;
+        --bg-card: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --navbar-bg: rgba(255, 255, 255, 0.8);
+        --border-color: #f1f5f9;
+        --glass: rgba(255, 255, 255, 0.8);
+    }
 
-        /* ESTATS BAR */
-        .stats-section {
-            background: var(--dark);
-            color: white;
-            padding: 3rem 0;
-            margin-top: -50px;
-            border-radius: 0 100px 0 0;
-            position: relative;
-            z-index: 2;
-        }
+    [data-theme="dark"] {
+        /* Variables de Modo Oscuro */
+        --bg-body: #0f172a;
+        --bg-card: #1e293b;
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --navbar-bg: rgba(15, 23, 42, 0.9);
+        --border-color: #334155;
+        --glass: rgba(15, 23, 42, 0.8);
+    }
 
-        /* CARDS MODERNAS */
-        .feature-box {
-            background: white;
-            padding: 2.5rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
-            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
-            border: 1px solid rgba(0,0,0,0.02);
-            position: relative;
-            overflow: hidden;
-        }
-        .feature-box::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 5px;
-            background: var(--primary);
-            transform: scaleX(0);
-            transition: transform 0.4s;
-            transform-origin: left;
-        }
-        .feature-box:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 50px rgba(78, 115, 223, 0.15);
-        }
-        .feature-box:hover::before {
-            transform: scaleX(1);
-        }
-        .icon-square {
-            width: 60px; height: 60px;
-            background: rgba(78, 115, 223, 0.1);
-            color: var(--primary);
-            border-radius: 15px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
+    [data-theme="dark"] .feature-card {
+    background: rgba(30, 41, 59, 0.7); /* Transparente */
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+        /* Arreglo para Navbar en Modo Oscuro */
+    [data-theme="dark"] .nav-link, 
+    [data-theme="dark"] .navbar-brand span {
+        color: var(--text-main) !important;
+    }
 
-        /* SECCIÓN PASOS */
-        .step-circle {
-            width: 50px; height: 50px;
-            background: var(--primary);
-            color: white;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: bold;
-            font-size: 1.2rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 5px 15px rgba(78, 115, 223, 0.4);
-        }
+    /* Arreglo para la sección de Pasos y textos secundarios */
+    [data-theme="dark"] .text-muted,
+    [data-theme="dark"] .text-secondary,
+    [data-theme="dark"] p {
+        color: var(--text-muted) !important;
+    }
 
-        /* FOOTER */
-        footer {
-            background-color: #f8f9fc;
-            padding: 4rem 0 2rem;
-            border-top: 1px solid #eaecf4;
+    [data-theme="dark"] h1, 
+    [data-theme="dark"] h2, 
+    [data-theme="dark"] h4, 
+    [data-theme="dark"] h5 {
+        color: var(--text-main);
+    }
+
+    /* Corrección de la sección de "Pasos" (bg-light que debe oscurecerse) */
+    [data-theme="dark"] .bg-light {
+        background-color: var(--bg-body) !important;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--bg-body); /* Ahora es dinámico */
+        color: var(--text-main);           /* Ahora es dinámico */
+        transition: background-color 0.3s ease, color 0.3s ease;
+        overflow-x: hidden;
+    }
+
+    /* NAVBAR FLOTANTE */
+    .navbar {
+        margin: 20px auto;
+        width: 90%;
+        border-radius: 50px;
+        background: var(--navbar-bg); /* Dinámico */
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border-color); /* Dinámico */
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+    .navbar.scrolled {
+        background: var(--glass); /* Dinámico */
+        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+    }
+    .btn-primary:active {
+    transform: scale(0.95); /* Se hunde un poco al hacer clic */
+    }
+
+    .nav-link {
+        position: relative;
+    }
+
+    .nav-link::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: 0;  
+        left: 0;
+        background-color: var(--primary);
+        transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+        width: 100%;
+    }
+
+    /* HERO CON MESH GRADIENT */
+    /* Altura fija para evitar saltos de contenido */
+    .hero-section {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+    }
+
+    
+
+    .carousel-item {
+        padding-top: 100px;
+        padding-bottom: 100px;
+    }
+
+    /* Animación de entrada para el texto del carrusel */
+    .carousel-item h1 {
+        animation: fadeInUp 0.8s ease forwards;
+    }
+
+    .carousel-item p {
+        animation: fadeInUp 1.2s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
         }
-    </style>
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Estilo de los indicadores */
+    .carousel-indicators [button] {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: var(--primary);
+        margin: 0 5px;
+    }
+
+    /* Contenedor del Carrusel Hero */
+    .hero-carousel-container {
+    height: 85vh; /* Altura fija para que no salte al cambiar de slide */
+    width: 100%;
+    position: relative;
+    }
+
+    .carousel-inner, .carousel-item {
+        height: 100%; /* El item debe ocupar todo el alto del contenedor */
+    }
+
+    /* El truco maestro: background-size: cover */
+    .carousel-item {
+        background-size: cover !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        /* Añadimos un color de fondo oscuro por si la imagen tarda en cargar */
+        background-color: #0f172a; 
+    }
+
+    /* Estilo de texto con profundidad */
+    .hero-title {
+        font-size: 4.8rem;
+        font-weight: 900;
+        color: #ffffff !important; /* Forzamos blanco para el Hero */
+        text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        position: relative;
+        z-index: 2;
+    }
+
+    [data-theme="dark"] .hero-title {
+        text-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .hero-lead {
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-size: 1.25rem;
+        max-width: 600px;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Indicadores personalizados */
+    .carousel-indicators [button] {
+        width: 40px;
+        height: 6px;
+        border-radius: 3px;
+        background-color: var(--primary);
+    }
+    
+
+    .hero-title {
+        font-size: 4.5rem;
+        font-weight: 900;
+        letter-spacing: -2px;
+        line-height: 1;
+        color: var(--text-main);
+    }
+
+    /* Nuevo diseño de la sección de estadísticas */
+    .stats-section {
+        padding: 6rem 0;
+        margin-top: -100px; /* Sube la sección para que flote sobre el Hero */
+        position: relative;
+        z-index: 5;
+        background: transparent; /* Eliminamos el fondo plano */
+    }
+
+    /* Tarjetas flotantes para cada estadística */
+    .stat-card {
+        background: var(--bg-card); /* Usa la variable del Dark Mode */
+        border-radius: 40px; /* Bordes profundos */
+        padding: 3rem;
+        border: 1px solid var(--border-color); /* Dinámico */
+        box-shadow: 0 15px 50px rgba(0,0,0,0.05); /* Sombra suave */
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-15px) scale(1.02); /* Flota más alto */
+        box-shadow: 0 30px 80px rgba(99, 102, 241, 0.15); /* Brillo primary */
+        border-color: var(--primary); /* Resalta el borde */
+    }
+
+    /* Estilos dinámicos para los números */
+    .stat-number {
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+    }
+
+    /* BENTO GRID PARA FEATURES */
+    .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    /* Estilo Base de la Tarjeta */
+    .feature-card {
+        border-radius: 30px; /* Bordes profundos como en tu diseño */
+        padding: 2.5rem;
+        border: 1px solid var(--border-color); /* Dinámico para Dark Mode */
+        transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); /* Animación suave */
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    /* --- Efectos de Hover General --- */
+    .feature-card:hover {
+        transform: translateY(-15px) scale(1.02); /* Se eleva y crece sutilmente */
+        border-color: rgba(255, 255, 255, 0.1); /* Suaviza el borde al flotar */
+    }
+
+    /* --- Resplandores Personalizados (Glow Efect) --- */
+
+    /* 1. Tarjeta Blanca (Gestión de Becas): Resplandor Azul sutil */
+    .feature-card:not(.bg-primary):not(.bg-info):not(.bg-dark):hover {
+        box-shadow: 0 30px 70px rgba(99, 102, 241, 0.15); /* Usamos var(--primary) con opacidad */
+    }
+
+    /* 2. Tarjeta Azul (Procesos Rápidos): Resplandor Azul Intenso */
+    .feature-card.bg-primary:hover {
+        box-shadow: 0 30px 70px rgba(99, 102, 241, 0.5); /* Más intenso por ser el color principal */
+    }
+
+    /* 3. Tarjeta Cian (Seguridad de Datos): Resplandor Cian Neón */
+    .feature-card.bg-info:hover {
+        box-shadow: 0 30px 70px rgba(6, 182, 212, 0.5); /* Usamos var(--accent) para el brillo */
+    }
+
+    /* 4. Tarjeta Oscura (Comunidad Activa): Resplandor Profundo */
+    .feature-card.bg-dark:hover {
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6); /* Sombra más oscura y ancha */
+    }
+
+    /* Micro-interacción opcional: El icono también reacciona */
+    .feature-card:hover .icon-square {
+        transform: scale(1.1);
+        transition: transform 0.3s ease;
+    }
+        
+    .icon-square {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    }
+
+    /* Efecto para que el banner de stats no se vea vacío si la imagen no carga */
+    img[alt="Stats"] {
+        background: linear-gradient(45deg, var(--primary), var(--accent));
+        min-height: 150px;
+    }
+
+    /* DECORACIÓN ABSTRACTA */
+    .blob {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: var(--primary);
+        filter: blur(80px);
+        opacity: 0.15; /* Un poco más visible para el modo oscuro */
+        z-index: -1;
+        border-radius: 50%;
+    }
+
+    /* BOTONES */
+    .btn-primary {
+        background: var(--primary);
+        border: none;
+        padding: 15px 35px;
+        border-radius: 15px;
+        font-weight: 600;
+        color: white !important;
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+        opacity: 0.9;
+        transform: translateY(-3px);
+    }
+
+    .text-muted {
+        color: var(--text-muted) !important;
+    }
+</style>
 </head>
 <body>
 
@@ -168,96 +377,148 @@
                     <li class="nav-item ms-2">
                         <a th:href="@{/registro}" class="btn btn-nav-register rounded-pill px-4 fw-bold">Registrarse</a>
                     </li>
+                      <li class="nav-item me-3">
+                        <button id="theme-toggle" class="btn btn-link text-primary p-0 shadow-none">
+                            <i class="fas fa-moon fs-4" id="theme-icon"></i>
+                        </button>
+                    </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <section class="hero-section">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-6 mb-5 mb-lg-0" data-aos="fade-right" data-aos-duration="1000">
-                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3 fw-bold">
-                        🚀 Nueva Plataforma 2.0
-                    </span>
-                    <h1 class="hero-title mb-4">Gestión académica <br>sin complicaciones.</h1>
-                    <p class="lead text-muted mb-5">
-                        Centralizamos becas, inscripciones y trámites en una interfaz intuitiva diseñada para potenciar tu vida estudiantil.
-                    </p>
-                    <div class="d-flex gap-3">
-                        <a th:href="@{/registro}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-lg fw-bold">
-                            Empezar Ahora
-                        </a>
-                        <a href="#features" class="btn btn-outline-secondary btn-lg rounded-pill px-4 fw-bold">
-                            <i class="fas fa-play me-2 fs-6"></i> Saber más
-                        </a>
+    <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel-container" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active" style="background: url('/img/home.png') center/cover;">
+                <div class="container h-100 d-flex align-items-center">
+                    <div class="row w-100">
+                        <div class="col-lg-8" data-aos="fade-right">
+                            <h1 class="hero-title">Impulsa tu <span class="text-primary">Éxito</span> con PortalEdu</h1>
+                            <p class="hero-lead my-4">Gestión académica simplificada para la comunidad Compuedu. Inscríbete y descarga tus certificados al instante.</p>
+                            <div class="d-flex gap-3">
+                                <a th:href="@{/registro}" class="btn btn-primary btn-lg px-5 shadow-lg">Comenzar</a>
+                                <a href="#features" class="btn btn-outline-light btn-lg px-4">Explorar</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="col-lg-6 text-center" data-aos="fade-left" data-aos-duration="1200">
-                    <img th:src="@{/img/home.png}"
-                         alt="Education Illustration" class="img-fluid hero-img-anim" style="max-width: 90%;">
+            </div>
+
+            <div class="carousel-item" style="background: url('/img/home1.jpg') center/cover;">
+                <div class="container h-100 d-flex align-items-center">
+                    <div class="row w-100">
+                        <div class="col-lg-8">
+                            <h1 class="hero-title">Becas <span class="text-warning">Vigentes 2026</span></h1>
+                            <p class="hero-lead my-4">No pierdas la oportunidad de financiar tus estudios. Más de 50 convocatorias abiertas hoy mismo.</p>
+                            <button class="btn btn-warning btn-lg fw-bold">Ver Convocatorias</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </section>
+        
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
 
     <section class="stats-section">
         <div class="container">
             <div class="row text-center g-4">
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
-                    <h2 class="fw-bold mb-0 text-info">+1,200</h2>
-                    <small class="opacity-75 text-uppercase ls-1">Estudiantes Activos</small>
+                    <div class="stat-card">
+                        <div class="stat-number text-info">
+                            <span class="count-me" data-count="1200">0</span>
+                            <span>+</span>
+                        </div>
+                        <small class="opacity-75 text-uppercase ls-1 text-muted">Estudiantes Activos</small>
+                    </div>
                 </div>
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
-                    <h2 class="fw-bold mb-0 text-warning">50+</h2>
-                    <small class="opacity-75 text-uppercase ls-1">Becas Disponibles</small>
+                    <div class="stat-card">
+                        <div class="stat-number text-warning">
+                            <span class="count-me" data-count="50">0</span>
+                            <span>+</span>
+                        </div>
+                        <small class="opacity-75 text-uppercase ls-1 text-muted">Becas Disponibles</small>
+                    </div>
                 </div>
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
-                    <h2 class="fw-bold mb-0 text-success">24/7</h2>
-                    <small class="opacity-75 text-uppercase ls-1">Acceso al Sistema</small>
+                    <div class="stat-card">
+                        <div class="stat-number text-success">
+                            <span class="count-me" data-count="24">0</span>
+                            <span>/7</span>
+                        </div>
+                        <small class="opacity-75 text-uppercase ls-1 text-muted">Acceso al Sistema</small>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <section id="features" class="py-5 my-5">
-        <div class="container">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <h6 class="text-primary fw-bold text-uppercase">¿Por qué elegirnos?</h6>
-                <h2 class="fw-bold display-6">Todo lo que necesitas en un solo lugar</h2>
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h6 class="text-primary fw-bold text-uppercase">¿Por qué elegirnos?</h6>
+            <h2 class="fw-bold display-6">Todo lo que necesitas en un solo lugar</h2>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-8" data-aos="fade-up">
+                <div class="feature-card h-100 d-flex align-items-center">
+                    <div class="row align-items-center w-100 p-3">
+                        <div class="col-md-7">
+                            <div class="icon-square text-primary"><i class="fas fa-graduation-cap fs-4"></i></div>
+                            <h4>Gestión de Becas 2026</h4>
+                            <p class="text-muted">Accede a más de 50 convocatorias vigentes con filtros inteligentes por promedio y estrato.</p>
+                        </div>
+                        <div class="col-md-5 d-none d-md-block">
+                            <img th:src="@{/img/becas.jpeg}" class="img-fluid rounded-4 shadow-sm" alt="Stats">
+                        </div>
+                    </div>
+                </div>
             </div>
             
-            <div class="row g-4">
-                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-box h-100">
-                        <div class="icon-square">
-                            <i class="fas fa-search-location"></i>
-                        </div>
-                        <h4>Explora Oportunidades</h4>
-                        <p class="text-muted">Filtra convocatorias por categoría, requisitos y fechas. Encuentra la ideal para ti.</p>
-                    </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-card h-100 bg-primary text-white border-0 shadow-lg">
+                    <div class="icon-square bg-white text-primary shadow-sm"><i class="fas fa-bolt"></i></div>
+                    <h4 class="text-white">Procesos Rápidos</h4>
+                    <p class="opacity-75">Inscripciones validadas en segundos gracias a nuestro motor de automatización.</p>
                 </div>
-                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
-                    <div class="feature-box h-100">
-                        <div class="icon-square bg-success bg-opacity-10 text-success">
-                            <i class="fas fa-check-circle"></i>
-                        </div>
-                        <h4>Postulación Instantánea</h4>
-                        <p class="text-muted">Olvídate del papeleo. Sube tus documentos y postúlate con un solo clic.</p>
-                    </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-card h-100 bg-info text-white border-0 shadow-lg">
+                    <div class="icon-square bg-white text-info shadow-sm"><i class="fas fa-shield-alt"></i></div>
+                    <h4 class="text-white">Seguridad de Datos</h4>
+                    <p class="opacity-75">Protegemos tu información con encriptación de última generación y protocolos avanzados.</p>
                 </div>
-                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
-                    <div class="feature-box h-100">
-                        <div class="icon-square bg-warning bg-opacity-10 text-warning">
-                            <i class="fas fa-bell"></i>
+            </div>
+
+            <div class="col-md-8" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-card h-100 bg-dark text-white border-0 shadow-lg">
+                    <div class="row align-items-center w-100 p-3">
+                        <div class="col-md-8">
+                            <div class="icon-square bg-primary text-white mb-3"><i class="fas fa-users"></i></div>
+                            <h4 class="text-white">Comunidad Activa</h4>
+                            <p class="opacity-75">Únete a los estudiantes que ya están gestionando su futuro académico hoy mismo.</p>
+                            <div class="mt-3">
+                                <span class="badge bg-primary">+20 Nuevos este mes</span>
+                            </div>
                         </div>
-                        <h4>Notificaciones Reales</h4>
-                        <p class="text-muted">Recibe alertas sobre el estado de tu solicitud y fechas límite importantes.</p>
+                        <div class="col-md-4 text-center d-none d-md-block">
+                             <i class="fas fa-user-friends fa-5x opacity-25"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </section>
+    </div> </section>
 
     <section id="steps" class="py-5 bg-light">
         <div class="container py-5">
@@ -362,6 +623,61 @@
                 navbar.classList.remove('scrolled');
             }
         };
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const body = document.documentElement;
+
+        // Verificar si ya había una preferencia guardada
+        if (localStorage.getItem('theme') === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+        // Función para animar contadores cuando son visibles
+const stats = document.querySelectorAll('.count-me');
+let statsCounted = false;
+
+window.addEventListener('scroll', () => {
+    // Si ya se animaron, no lo vuelvas a hacer
+    if (statsCounted) return;
+
+    // Verificar si la sección de estadísticas es visible
+    const statsSection = document.querySelector('.stats-section');
+    const sectionPosition = statsSection.getBoundingClientRect().top;
+    const screenPosition = window.innerHeight / 1.3;
+
+    if (sectionPosition < screenPosition) {
+            statsCounted = true; // Marcar como contado
+
+            stats.forEach(stat => {
+                const updateCount = () => {
+                    const target = +stat.getAttribute('data-count');
+                    const count = +stat.innerText;
+                    const increment = target / 50; // Velocidad de la animación
+
+                    if (count < target) {
+                        stat.innerText = Math.ceil(count + increment);
+                        setTimeout(updateCount, 20); // Intervalo de actualización
+                    } else {
+                        stat.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        }
+    });
     </script>
 </body>
 </html>

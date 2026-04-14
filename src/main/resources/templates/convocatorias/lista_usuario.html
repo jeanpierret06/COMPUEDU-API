@@ -100,6 +100,24 @@
         <p class="text-muted">Explora las becas y cursos abiertos para inscripción.</p>
     </div>
 
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <form th:action="@{/convocatorias/oportunidades}" method="get" class="search-box">
+                    <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white">
+                        <span class="input-group-text border-0 bg-white ps-4">
+                            <i class="fas fa-search text-primary"></i>
+                        </span>
+                        <input type="text" name="keyword" th:value="${keyword}" 
+                            class="form-control border-0 py-3" 
+                            placeholder="Buscar por título o descripción (ej: Java, Ingeniería)...">
+                        <button class="btn btn-primary px-4 fw-bold" type="submit">Buscar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div th:if="${convocatorias.empty}" class="text-center py-5">
         <i class="fas fa-inbox fa-4x text-muted mb-3 opacity-25"></i>
         <h5 class="text-secondary">No hay convocatorias abiertas en este momento.</h5>
@@ -136,7 +154,7 @@
                 </div>
 
                 <div class="card-footer bg-white border-0 p-3 pt-0">
-                    <div th:if="${inscripcionesIds.contains(conv.id)}">
+                    <div th:if="${inscripcionesIds != null and inscripcionesIds.contains(conv.id)}">
                         <button class="btn btn-inscrito py-2" disabled>
                             <i class="fas fa-check-circle me-1"></i> Ya estás inscrito
                         </button>
