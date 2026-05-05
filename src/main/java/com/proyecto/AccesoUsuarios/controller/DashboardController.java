@@ -1,20 +1,24 @@
 package com.proyecto.AccesoUsuarios.controller;
 
 
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import com.proyecto.AccesoUsuarios.model.Notificacion;
 import com.proyecto.AccesoUsuarios.model.Usuario;
 import com.proyecto.AccesoUsuarios.repository.ConvocatoriaRepository;
 import com.proyecto.AccesoUsuarios.repository.InscripcionRepository;
+import com.proyecto.AccesoUsuarios.repository.NotificacionRepository;
 import com.proyecto.AccesoUsuarios.repository.UsuarioRepository;
 
 @Controller
 public class DashboardController {
 
+    @Autowired private NotificacionRepository notificacionRepo;
     @Autowired private UsuarioRepository usuarioRepo;
     @Autowired private ConvocatoriaRepository convocatoriaRepo;
     @Autowired private InscripcionRepository inscripcionRepo;
@@ -51,6 +55,13 @@ public class DashboardController {
         // 3. LÓGICA PARA EL ESTUDIANTE (USUARIO)
         // -----------------------------------------------------------
         else {
+            List<Notificacion> notificaciones = notificacionRepo.findByUsuarioAndLeidaFalse(usuario);
+            
+            // 3. PÁSALAS AL MODELO (Asegúrate que los nombres coincidan con tu HTML)
+            model.addAttribute("notificaciones", notificaciones);
+            model.addAttribute("notificacionesNoLeidas", notificaciones.size());
+
+
             model.addAttribute("misInscripciones", inscripcionRepo.findByUsuario(usuario));
             model.addAttribute("convocatoriasDisponibles", convocatoriaRepo.findAll());
             model.addAttribute("nombreUsuario", usuario.getUserName());

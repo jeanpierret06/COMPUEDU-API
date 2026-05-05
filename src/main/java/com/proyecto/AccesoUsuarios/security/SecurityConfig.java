@@ -31,8 +31,10 @@ public class SecurityConfig {
                 .requestMatchers("/", "/index", "/home", "/login", "/registro", "/guardarUsuario").permitAll()
 
                 // Permite acceso a recuperación sin loguearse
-                .requestMatchers("/auth/**").permitAll() 
-                
+                .requestMatchers("/auth/**").permitAll()
+
+                .requestMatchers("/estudiante/guardar-alerta").authenticated()
+
                 // 3. Rutas EXCLUSIVAS de ADMINISTRADOR (Gestión de usuarios y sistema)
                 .requestMatchers("/admin/**", "/usuarios/**").hasRole("ADMIN")
 

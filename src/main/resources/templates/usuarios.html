@@ -124,39 +124,42 @@
             </a>
         </div>
 
-        <div class="card filter-card">
-            <form method="get" action="/usuarios"> 
+    <div class="card filter-card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form method="get" th:action="@{/usuarios}"> 
                 <div class="row g-3 align-items-end">
                     
                     <div class="col-md-5">
-                        <label for="keyword" class="form-label">Buscar Usuario</label>
+                        <label for="keyword" class="form-label small fw-bold text-muted">BUSCAR USUARIO</label>
                         <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-search"></i></span>
-                            <input type="text" name="keyword" id="keyword" class="form-control" 
-                                   placeholder="Ej: Juan Perez" th:value="${keyword}">
+                            <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                            <input type="text" name="keyword" id="keyword" class="form-control border-start-0" 
+                                placeholder="Nombre, Email o Documento..." th:value="${keyword}">
                         </div>
                     </div>
 
                     <div class="col-md-4">
-                        <label for="rol" class="form-label">Filtrar por Rol</label>
+                        <label for="rol" class="form-label small fw-bold text-muted">FILTRAR POR ROL</label>
                         <select class="form-select" name="rol" id="rol">
-                            <option value="">Todos los roles</option>
-                            <option value="ADMIN">Administradores</option>
-                            <option value="USER">Usuarios</option>
+                            <option value="Todos" th:selected="${rol == 'Todos'}">Todos los roles</option>
+                            <option value="ADMIN" th:selected="${rol == 'ADMIN'}">Administradores</option>
+                            <option value="USER" th:selected="${rol == 'USER'}">Usuarios</option>
+                            <option value="INSTITUCION" th:selected="${rol == 'INSTITUCION'}">Instituciones</option>
                         </select>
                     </div>
 
                     <div class="col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary w-100 fw-bold">
-                            Filtrar
+                        <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill">
+                            <i class="fas fa-filter me-2"></i>Filtrar
                         </button>
-                        <a href="/usuarios" class="btn btn-outline-secondary" title="Limpiar Filtros">
+                        <a th:href="@{/usuarios}" class="btn btn-outline-secondary rounded-circle" title="Limpiar Filtros">
                             <i class="fas fa-sync-alt"></i>
                         </a>
                     </div>
                 </div>
             </form>
         </div>
+    </div>
 
         <div class="card shadow-sm">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
@@ -164,9 +167,9 @@
                     <i class="fas fa-users me-2"></i>Lista de Usuarios
                 </h5>
                 
-                <a th:if="${!usuarios.empty}" th:href="@{/usuarios/exportarPDF}" 
-                   class="btn btn-danger btn-sm rounded-pill px-3 shadow-sm">
-                    <i class="fas fa-file-pdf me-2"></i> Exportar PDF
+                <a th:href="@{/usuarios/exportarPDF(keyword=${keyword})}" 
+                    class="btn btn-danger">
+                    <i class="fas fa-file-pdf"></i> Exportar PDF de la vista actual
                 </a>
             </div>
             
@@ -195,11 +198,17 @@
                                             <i class="fas fa-user"></i>
                                         </div>
                                         <div>
-                                            <div class="fw-bold text-dark" th:text="${u.userName}">JuanPerez</div>
-                                            <small class="text-muted text-uppercase" style="font-size: 0.7rem;">ID: #<span th:text="${u.id}">1</span></small>
+                                <!-- Mostramos Nombre y Apellido como principal -->
+                                                <div class="fw-bold text-dark" th:text="${u.nombre + ' ' + u.apellido}">Nombre Real</div>
+                                                <!-- El username queda como un identificador pequeño -->
+                                                <small class="text-muted" style="font-size: 0.75rem;">
+                                                    @<span th:text="${u.userName}">username</span> 
+                                                    <span class="mx-1">|</span> 
+                                                    ID: #<span th:text="${u.id}">1</span>
+                                                </small>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
+                                    </td>
                                 
                                 <td>
                                     <div class="d-flex flex-column">
@@ -208,16 +217,18 @@
                                             <span th:text="${u.email != null ? u.email : '-'}">email</span>
                                         </span>
                                         <span class="small text-muted">
-                                            <i class="fas fa-phone text-muted me-2"></i>
-                                            <span th:text="${u.telefono != null ? u.telefono : '-'}">tel</span>
+                                            <i class="fas fa-id-card text-muted me-2"></i>
+                                            <span th:text="${u.documento != null ? u.documento : '-'}">documento</span>
                                         </span>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <span class="badge-rol" 
-                                          th:classappend="${u.rol == 'ADMIN' ? 'bg-rol-admin' : 'bg-rol-user'}"
-                                          th:text="${u.rol}">USER</span>
+                                    <span class="badge badge-rol" 
+                                        th:classappend="${u.rol == 'ADMIN' ? 'bg-rol-admin' : 'bg-rol-user'}"
+                                        th:text="${u.rol}">
+                                        ROL
+                                    </span>
                                 </td>
 
                                 <td>
@@ -231,13 +242,24 @@
 
                                 <td class="text-center pe-4">
                                     <div class="d-flex justify-content-center gap-2">
+                                        <!-- Botón Editar (Siempre visible) -->
                                         <a th:href="@{'/usuarios/editar/' + ${u.id}}" 
                                         class="btn-icon btn-edit" 
                                         title="Editar Usuario" data-bs-toggle="tooltip">
                                             <i class="fas fa-pen"></i>
                                         </a>
                                         
-                                        <form th:action="@{'/usuarios/estado/' + ${u.id}}" method="post" style="display:inline;">
+                                        <!-- MOSTRAR CANDADO SI ES MANNY -->
+                                        <div th:if="${u.userName == 'manny'}" 
+                                            class="btn-icon border-0" 
+                                            style="background: transparent;"
+                                            title="Cuenta Protegida" data-bs-toggle="tooltip">
+                                            <i class="fas fa-lock text-muted opacity-50"></i>
+                                        </div>
+
+                                        <!-- MOSTRAR BOTÓN DE ESTADO SOLO SI NO ES MANNY -->
+                                        <form th:if="${u.userName != 'manny'}" 
+                                            th:action="@{'/usuarios/estado/' + ${u.id}}" method="post" style="display:inline;">
                                             <button type="submit" 
                                                     class="btn-icon" 
                                                     th:classappend="${u.habilitado ? 'btn-delete text-danger' : 'btn-success text-white bg-success'}"

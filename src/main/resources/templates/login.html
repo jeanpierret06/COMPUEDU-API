@@ -88,6 +88,15 @@
                     <div>Has cerrado sesión correctamente.</div>
                 </div>
 
+                                    <!-- Alerta de Registro Exitoso -->
+                    <div th:if="${exito}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <span th:text="${exito}"></span> <!-- Cambiado de success a exito -->
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
                 <form th:action="@{/login}" method="post">
 
                     <div class="mb-3">

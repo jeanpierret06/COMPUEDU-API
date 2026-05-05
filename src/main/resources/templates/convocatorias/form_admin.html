@@ -150,6 +150,16 @@
                             </div>
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tipo de Oportunidad</label>
+                            <select name="categoria" class="form-select" required>
+                                <option value="Beca">Beca</option>
+                                <option value="Curso">Curso</option>
+                                <option value="Pasantia">Pasantía</option>
+                            </select>
+                            <div class="form-text">Esto ayudará a que los estudiantes con alertas activas reciban la notificación.</div>
+                        </div>
+
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-5">
                             <a th:href="@{/dashboard}" class="btn btn-light rounded-pill px-4 fw-bold text-secondary">
                                 Cancelar

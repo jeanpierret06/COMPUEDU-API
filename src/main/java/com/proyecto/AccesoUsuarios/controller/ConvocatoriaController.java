@@ -1,15 +1,19 @@
 package com.proyecto.AccesoUsuarios.controller;
 
 import java.io.IOException;
+import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors; // IMPORTANTE: Necesario para filtrar los IDs
 
+
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,12 +23,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes; // Para m
 import com.lowagie.text.DocumentException;
 import com.proyecto.AccesoUsuarios.Utils.ComprobanteExporterPDF;
 import com.proyecto.AccesoUsuarios.model.Convocatoria;
+import com.proyecto.AccesoUsuarios.model.FiltroEstudiante;
 import com.proyecto.AccesoUsuarios.model.Inscripcion;
+import com.proyecto.AccesoUsuarios.model.Notificacion;
 import com.proyecto.AccesoUsuarios.model.Usuario;
 import com.proyecto.AccesoUsuarios.repository.ConvocatoriaRepository;
+import com.proyecto.AccesoUsuarios.repository.FiltroEstudianteRepository;
 import com.proyecto.AccesoUsuarios.repository.InscripcionRepository;
+import com.proyecto.AccesoUsuarios.repository.NotificacionRepository;
 import com.proyecto.AccesoUsuarios.repository.UsuarioRepository;
 import com.proyecto.AccesoUsuarios.services.ConvocatoriaService;
+
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -36,6 +45,8 @@ public class ConvocatoriaController {
     @Autowired private InscripcionRepository inscripcionRepo;
     @Autowired private UsuarioRepository usuarioRepo;
     @Autowired private ConvocatoriaService convocatoriaService;
+    @Autowired private FiltroEstudianteRepository filtroRepo;
+    @Autowired private NotificacionRepository notificacionRepo;
 
     public ConvocatoriaController(ConvocatoriaService convocatoriaService) {
         this.convocatoriaService = convocatoriaService;
@@ -48,31 +59,68 @@ public class ConvocatoriaController {
         return "convocatorias/form_admin"; 
     }
 
-    @PostMapping("/guardar")
-    public String guardarConvocatoria(Convocatoria convocatoria, Authentication auth) {
-        
-        // 1. OBTENER EL USUARIO LOGUEADO (La Institución o Admin que está creando esto)
-        String username = auth.getName();
-        Usuario creador = usuarioRepo.findByUserName(username).orElseThrow();
-        
-        // 2. ASIGNAR EL CREADOR A LA CONVOCATORIA (¡ESTO ES LO QUE FALTABA!)
-        convocatoria.setCreador(creador);
-        
-        // 3. Configurar estado inicial
-        convocatoria.setActiva(true); 
-        convocatoria.setEstado("ACTIVA"); // Si usas el campo String estado
+    @PostMapping("/guardar") // Esta es la ruta que tienes en el HTML
+    public String guardarConvocatoriaUnificada(@ModelAttribute Convocatoria convocatoria, Authentication auth) {
+        try {
+            // 1. OBTENER EL CREADOR (Institución o Admin)
+            String username = auth.getName();
+            Usuario creador = usuarioRepo.findByUserName(username).orElseThrow();
+            
+            // 2. CONFIGURAR DATOS INICIALES
+            convocatoria.setCreador(creador);
+            convocatoria.setActiva(true); 
+            convocatoria.setEstado("ACTIVA");
 
-        // 4. Guardar en la base de datos
-        convocatoriaRepo.save(convocatoria);
-        
-        // 5. Redirección inteligente según el rol
-        if ("INSTITUCION".equals(creador.getRol())) {
-             // Si es institución, volvemos a SU lista para que vea el cambio
-             return "redirect:/institucion/mis-convocatorias";
-        } else {
-             // Si es admin, al dashboard general
-             return "redirect:/dashboard";
+            // 3. GUARDAR LA CONVOCATORIA PRIMERO
+            convocatoriaRepo.save(convocatoria);
+            System.out.println(">>> Convocatoria guardada por: " + creador.getUserName());
+
+            // 4. LÓGICA DE NOTIFICACIONES (El Match)
+            List<FiltroEstudiante> filtros = filtroRepo.findAll();
+            String tituloNormalizado = normalizarTexto(convocatoria.getTitulo());
+
+            for (FiltroEstudiante filtro : filtros) {
+                // Verificamos si la categoría coincide
+                if (convocatoria.getCategoria() != null && 
+                    convocatoria.getCategoria().equalsIgnoreCase(filtro.getCategoria())) {
+                    
+                    String palabrasFiltro = normalizarTexto(filtro.getPalabraClave());
+                    
+                    // Verificamos si el título contiene la palabra clave
+                    if (tituloNormalizado.contains(palabrasFiltro)) {
+                        Notificacion n = new Notificacion();
+                        n.setMensaje("¡Nueva oportunidad para ti! " + convocatoria.getTitulo());
+                        n.setUsuario(filtro.getUsuario());
+                        n.setConvocatoria(convocatoria);
+                        n.setLeida(false);
+                        n.setFechaCreacion(LocalDateTime.now());
+                        
+                        notificacionRepo.save(n);
+                        System.out.println(">>> NOTIFICACIÓN CREADA para: " + filtro.getUsuario().getUserName());
+                    }
+                }
+            }
+
+            // 5. REDIRECCIÓN SEGÚN ROL
+            if ("INSTITUCION".equals(creador.getRol())) {
+                return "redirect:/institucion/mis-convocatorias";
+            }
+            return "redirect:/dashboard";
+
+        } catch (Exception e) {
+            System.err.println(">>> ERROR: " + e.getMessage());
+            return "redirect:/dashboard?error";
         }
+    }
+
+    @GetMapping("/notificaciones/leer/{id}")
+    public String marcarComoLeida(@PathVariable Long id) {
+        Notificacion noti = notificacionRepo.findById(id).orElseThrow();
+        noti.setLeida(true); // Cambiamos el estado
+        notificacionRepo.save(noti); // Guardamos el cambio en MySQL
+        
+        // Redirigimos a la página de convocatorias para que el usuario vea el detalle
+        return "redirect:/convocatorias/disponibles";
     }
 
     // --- SECCION USUARIO ---
@@ -154,5 +202,12 @@ public class ConvocatoriaController {
 
         ComprobanteExporterPDF exporter = new ComprobanteExporterPDF(inscripcion);
         exporter.exportar(response);
+    }
+
+    private String normalizarTexto(String texto) {
+        if (texto == null) return "";
+        String normalized = Normalizer.normalize(texto, Normalizer.Form.NFD);
+        Pattern pattern = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
+        return pattern.matcher(normalized).replaceAll("").toLowerCase();
     }
 }

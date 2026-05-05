@@ -83,20 +83,29 @@
                     <p class="text-muted small">Ingresa tus datos personales</p>
                 </div>
 
-                <form th:action="@{/guardarUsuario}" th:object="${usuario}" method="post">
+                <!-- Alertas de Feedback -->
+                    <!-- Alerta de Error (si algo falló) -->
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span th:text="${error}"></span>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <form th:action="@{/registro}" th:object="${usuario}" method="post">
 
                     <div class="mb-3">
-    <div class="input-group shadow-sm rounded-3 overflow-hidden">
-        <span class="input-group-text"><i class="fas fa-id-badge"></i></span>
-        <select th:field="*{rol}" class="form-select border-start-0" required>
-            <option value="" disabled selected>Selecciona tu rol...</option>
-            <option value="USER">Estudiante</option>
-            <option value="INSTITUCION">Institución / Aliado</option>
-            
-            <option value="ADMIN" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">Administrador</option>
-        </select>
-    </div>
-</div>
+                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                            <span class="input-group-text"><i class="fas fa-id-badge"></i></span>
+                            <select th:field="*{rol}" class="form-select border-start-0" required>
+                                <option value="" disabled selected>Selecciona tu rol...</option>
+                                <option value="USER">Estudiante</option>
+                                <option value="INSTITUCION">Institución / Aliado</option>
+                                <!-- Esta opción solo aparece si un admin real está logueado -->
+                                <option value="ADMIN" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
 
                     <div class="mb-3">
                         <div class="input-group shadow-sm rounded-3 overflow-hidden">
@@ -105,12 +114,19 @@
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
-                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
-                            <input type="tel" th:field="*{telefono}" class="form-control border-start-0" placeholder="Número de teléfono" required>
-                        </div>
+                 <div class="mb-3">
+                    <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                        <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                        
+                        <input type="text" 
+                            th:field="*{documento}" 
+                            class="form-control border-start-0" 
+                            placeholder="Documento de identidad" 
+                            required>
                     </div>
+                    
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></div>
+                </div>
 
                     <div class="mb-3">
                         <div class="input-group shadow-sm rounded-3 overflow-hidden">
@@ -119,10 +135,39 @@
                         </div>
                     </div>
 
+                    <div class="row mb-3">
+                        <!-- Campo Nombre -->
+                        <div class="col-md-6">
+                            <label class="form-label">Nombre</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" th:field="*{nombre}" class="form-control" placeholder="Ej: Juan" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Campo Apellido -->
+                        <div class="col-md-6">
+                            <label class="form-label">Apellido</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" th:field="*{apellido}" class="form-control" placeholder="Ej: Pérez" required>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="mb-4">
                         <div class="input-group shadow-sm rounded-3 overflow-hidden">
                             <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                            <input type="password" th:field="*{password}" class="form-control border-start-0" placeholder="Contraseña" required>
+                            <input type="password" 
+                                th:field="*{password}" 
+                                class="form-control border-start-0" 
+                                placeholder="Contraseña (mínimo 6 caracteres)" 
+                                minlength="6" 
+                                required>
+                        </div>
+                        <!-- Mensaje de ayuda para el usuario -->
+                        <div class="form-text ms-1">
+                            La contraseña debe tener al menos 6 caracteres.
                         </div>
                     </div>
 

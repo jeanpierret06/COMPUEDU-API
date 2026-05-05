@@ -77,7 +77,7 @@ def get_db_connection():
         host="localhost",
         user="root",
         password="", # Tu contraseña de MySQL
-        database="bd_AccesoUsuarios" 
+        database="compuedu" 
     )
 
 @app.route('/api/stats/institucion/<int:creador_id>', methods=['GET'])

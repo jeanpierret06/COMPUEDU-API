@@ -24,6 +24,7 @@ public class Convocatoria {
     @Column(columnDefinition = "TEXT") 
     private String descripcion;
 
+    private String categoria;
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
     private boolean activa = true;
@@ -58,4 +59,7 @@ public class Convocatoria {
 
     public Usuario getCreador() { return creador; }
     public void setCreador(Usuario creador) { this.creador = creador; }
+
+    public String getCategoria() { return categoria; }
+    public void setCategoria(String categoria) { this.categoria = categoria; }
 }

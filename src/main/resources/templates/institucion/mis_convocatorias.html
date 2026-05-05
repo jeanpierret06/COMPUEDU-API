@@ -94,6 +94,10 @@
         <div class="col-md-6 col-lg-4" th:each="conv : ${convocatorias}">
             <div class="card card-convocatoria p-3">
                 <div class="card-body">
+                    <div class="mb-2">
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill small" 
+                            th:text="${conv.categoria}">Beca</span>
+                    </div>
                     <h5 class="fw-bold text-dark mb-2" th:text="${conv.titulo}">Beca Excelencia</h5>
                     <p class="text-muted small mb-3 text-truncate" th:text="${conv.descripcion}">
                         Descripción corta de la convocatoria...
@@ -103,6 +107,16 @@
                         <i class="far fa-calendar-alt me-1 text-primary"></i>
                         <span th:text="${#temporals.format(conv.fechaInicio, 'dd MMM')}">01 Ene</span> - 
                         <span th:text="${#temporals.format(conv.fechaFin, 'dd MMM yyyy')}">30 Ene 2025</span>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <p class="info-label">Categoría / Tipo</p>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-tag text-primary me-2"></i>
+                                <span class="text-dark fw-bold" th:text="${conv.categoria}">Beca</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="mb-3">
@@ -143,15 +157,22 @@
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            
                             <div class="mb-3">
                                 <p class="info-label">Descripción Completa</p>
                                 <p class="text-secondary" style="white-space: pre-line;" th:text="${conv.descripcion}">
-                                    Texto largo...
+                                    Descripción de la convocatoria...
                                 </p>
                             </div>
 
-                            <div class="row">
+                            <div class="mb-3">
+                                <p class="info-label">Categoría / Tipo</p>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-tag text-primary me-2"></i>
+                                    <span class="text-dark fw-bold" th:text="${conv.categoria}">Beca</span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
                                 <div class="col-6">
                                     <p class="info-label">Fecha Inicio</p>
                                     <p class="text-dark fw-bold" th:text="${#temporals.format(conv.fechaInicio, 'dd MMMM yyyy')}"></p>
@@ -177,6 +198,7 @@
                                     <i class="fas fa-ban me-1"></i> Oculta (Moderación del Admin)
                                 </div>
                             </div>
+                        </div>
 
                         </div>
                         <div class="modal-footer border-0">

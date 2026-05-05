@@ -48,7 +48,7 @@ public class PerfilController {
         // Solo actualizamos los campos permitidos (Email y Teléfono)
         // NO tocamos password, ni rol, ni id, ni habilitado.
         usuarioActual.setEmail(usuarioForm.getEmail());
-        usuarioActual.setTelefono(usuarioForm.getTelefono());
+        usuarioActual.setDocumento(usuarioForm.getDocumento());
 
         // Guardamos los cambios
         usuarioService.save(usuarioActual);

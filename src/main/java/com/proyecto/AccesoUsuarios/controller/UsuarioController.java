@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.lowagie.text.DocumentException;
 import com.proyecto.AccesoUsuarios.model.Usuario;
@@ -57,10 +58,31 @@ public class UsuarioController {
     // 2. REGISTRO Y GESTIÓN
     // ---------------------------------------------------------
 
+    // 1. ESTO SOLO MUESTRA EL FORMULARIO VACÍO
     @GetMapping("/registro")
     public String registroForm(Model model) {
         model.addAttribute("usuario", new Usuario());
-        return "form"; 
+        return "form"; // El nombre de tu archivo HTML
+    }
+
+    // 2. ESTO RECIBE LOS DATOS CUANDO EL USUARIO DA CLIC EN "REGISTRARSE"
+    @PostMapping("/registro")
+    public String registrarUsuario(@ModelAttribute Usuario usuario, RedirectAttributes redirectAttributes) {
+        
+        // Validar si el nombre de usuario ya existe
+        if (usuarioService.existsByUserName(usuario.getUserName())) {
+            redirectAttributes.addFlashAttribute("error", "El nombre de usuario '" + usuario.getUserName() + "' ya existe.");
+            return "redirect:/registro"; 
+        }
+
+        try {
+            usuarioService.save(usuario);
+            redirectAttributes.addFlashAttribute("exito", "¡Usuario registrado correctamente!");
+            return "redirect:/login"; 
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al registrar: " + e.getMessage());
+            return "redirect:/registro";
+        }
     }
 
     // --- NUEVO MÉTODO PARA EL BOTÓN "NUEVO USUARIO" DEL ADMIN ---
@@ -117,15 +139,19 @@ public class UsuarioController {
     public String listarUsuarios(
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "rol", required = false) String rol,
-            Model model
-    ) {
-        List<Usuario> listaUsuarios = usuarioService.filtrarUsuarios(keyword, rol);
+            Model model) {
+        
+        // Limpiamos los valores para que la Query funcione correctamente
+        String k = (keyword != null && !keyword.trim().isEmpty()) ? keyword : null;
+        String r = (rol != null && !rol.trim().isEmpty() && !rol.equals("Todos")) ? rol : null;
+
+        List<Usuario> listaUsuarios = usuarioService.filtrarUsuarios(k, r);
         
         model.addAttribute("usuarios", listaUsuarios);
         model.addAttribute("keyword", keyword);
         model.addAttribute("rol", rol);
         
-        return "usuarios"; // Asegúrate que tu archivo HTML se llame vista_usuarios.html
+        return "usuarios";
     }
 
     @GetMapping("/usuarios/editar/{id}")
@@ -134,9 +160,22 @@ public class UsuarioController {
         // Limpiar password para no mostrar hash en la vista
         usuario.setPassword(""); 
         model.addAttribute("usuario", usuario);
-        return "form"; 
+        return "editar"; 
     }
 
+    // 2. Procesar la actualización
+    @PostMapping("/usuarios/actualizar")
+    public String actualizarUsuario(@ModelAttribute Usuario usuario, RedirectAttributes redirectAttributes) {
+        try {
+            usuarioService.save(usuario); // Como el objeto ya trae el ID, JPA hará un UPDATE
+            redirectAttributes.addFlashAttribute("exito", "Usuario actualizado correctamente");
+            return "redirect:/usuarios"; 
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al actualizar: " + e.getMessage());
+            return "redirect:/usuarios/editar/" + usuario.getId();
+        }
+    }
+    
     @GetMapping("/usuarios/eliminar/{id}")
     public String eliminarUsuario(@PathVariable("id") Long id) {
         // En lugar de borrar, cambiamos el estado a false
@@ -164,7 +203,9 @@ public class UsuarioController {
     // ---------------------------------------------------------
 
     @GetMapping("/usuarios/exportarPDF")
-    public void exportarListadoDeUsuariosEnPDF(HttpServletResponse response) throws IOException, DocumentException {
+    public void exportarListadoDeUsuariosEnPDF(@RequestParam(name = "keyword", required = false) String keyword, 
+                                            HttpServletResponse response) throws IOException, DocumentException {
+        
         response.setContentType("application/pdf");
         
         DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
@@ -174,7 +215,16 @@ public class UsuarioController {
         String headerValue = "attachment; filename=usuarios_" + currentDateTime + ".pdf";
         response.setHeader(headerKey, headerValue);
 
-        List<Usuario> listaUsuarios = usuarioService.listarUsuarios();
+        // LÓGICA DE FILTRADO
+        List<Usuario> listaUsuarios;
+
+        if (keyword != null && !keyword.isEmpty()) {
+            // Si el admin filtró por nombre/email/documento, usamos ese filtro para el PDF
+            listaUsuarios = usuarioService.listarUsuarios(keyword); 
+        } else {
+            // Si no hay filtro, exportamos todo como antes
+            listaUsuarios = usuarioService.listarUsuarios();
+        }
 
         UsuarioExporterPDF exporter = new UsuarioExporterPDF(listaUsuarios);
         exporter.exportar(response);

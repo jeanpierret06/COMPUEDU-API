@@ -19,8 +19,12 @@ public class DataInitializer {
                 Usuario admin = new Usuario();
                 admin.setUserName("manny");
                 admin.setPassword(new BCryptPasswordEncoder().encode("0609"));
-                admin.setRol("ADMIN");
-                
+                admin.setNombre("Administrador");
+                admin.setApellido("Del Sistema"); // ANTES ESTABA VACÍO O NO EXISTÍA
+                admin.setEmail("admin@compuedu.com"); // NUEVO OBLIGATORIO
+                admin.setDocumento("000000000");      // NUEVO OBLIGATORIO
+                 admin.setRol("ADMIN");
+                admin.setHabilitado(true);
                 // --- ESTA LÍNEA ES VITAL ---
                 // Si no la pones, el admin nace deshabilitado y nadie puede entrar al sistema
                 admin.setHabilitado(true); 
